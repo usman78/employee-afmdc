@@ -190,17 +190,18 @@
                     </li>
                 @endif
                 {{-- Forms --}}
-                <li @class(['nav-item', 'active' => in_array(request()->route()->getName(), ['exit-interview.create', 'advance-salary.create', 'advance-salary.store', 'advance-salary.hod-index', 'advance-salary.hod-show', 'advance-salary.hod-decision', 'overtime.create', 'overtime.store', 'overtime.hod-index', 'overtime.hod-show', 'overtime.hod-decision'])])>
+                <li @class(['nav-item', 'active' => in_array(request()->route()->getName(), ['exit-interview.create', 'advance-salary.create', 'advance-salary.store', 'advance-salary.hod-index', 'advance-salary.hod-show', 'advance-salary.hod-decision', 'overtime.create', 'overtime.store', 'overtime.hod-index', 'overtime.hod-show', 'overtime.hod-decision']) || request()->routeIs('work-orders.*')])>
                     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseForms">
                         <i class="fas fa-fw fa-file-alt"></i>
                         <span>Forms</span>
                     </a>
                     <div id="collapseForms"
-                        class="collapse {{ in_array(request()->route()->getName(), ['exit-interview.create', 'advance-salary.create', 'advance-salary.store', 'advance-salary.hod-index', 'advance-salary.hod-show', 'advance-salary.hod-decision', 'overtime.create', 'overtime.store', 'overtime.hod-index', 'overtime.hod-show', 'overtime.hod-decision']) ? 'show' : '' }}"
+                        class="collapse {{ in_array(request()->route()->getName(), ['exit-interview.create', 'advance-salary.create', 'advance-salary.store', 'advance-salary.hod-index', 'advance-salary.hod-show', 'advance-salary.hod-decision', 'overtime.create', 'overtime.store', 'overtime.hod-index', 'overtime.hod-show', 'overtime.hod-decision']) || request()->routeIs('work-orders.*') ? 'show' : '' }}"
                         data-parent="#accordionSidebar">
                         <div class="bg-white py-2 collapse-inner rounded">
                             <a class="collapse-item {{ in_array(request()->route()->getName(), ['exit-interview.create']) ? 'active' : '' }}" href="{{ route('exit-interview.create', $emp_code) }}">Exit Interview Form</a>
                             <a class="collapse-item {{ in_array(request()->route()->getName(), ['advance-salary.create', 'advance-salary.store']) ? 'active' : '' }}" href="{{ route('advance-salary.create', $emp_code) }}">Advance Salary</a>
+                            <a class="collapse-item {{ request()->routeIs('work-orders.*') ? 'active' : '' }}" href="{{ route('work-orders.index') }}">Work Orders</a>
                             @if(app(App\Http\Controllers\OvertimeController::class)->canEmployeeApplyOvertime(Auth::user()))
                                 <a class="collapse-item {{ in_array(request()->route()->getName(), ['overtime.create', 'overtime.store']) ? 'active' : '' }}" href="{{ route('overtime.create', $emp_code) }}">Overtime Application</a>
                             @endif

@@ -77,6 +77,10 @@ class User extends Authenticatable
     {
         return in_array($this->desg_code, ['716', '971', '991', '44', '996', '786', '95']);
     }
+    public function isCommercialOfficer()
+    {
+        return in_array($this->emp_code, ['1209', '239', '1078']);
+    }
     public function isAccountsOfficer()
     {
         return in_array($this->desg_code, ['520', '991']);

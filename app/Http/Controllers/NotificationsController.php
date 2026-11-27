@@ -38,6 +38,8 @@ class NotificationsController extends Controller
                 return redirect()->route('service-requests.assignment', ['id' => $data['request_id']]);
             case 'App\Notifications\ServiceUpdateFromIt':
                 return redirect()->route('service-requests.assignment-details', ['requestId' => $data['service_assignment_id']]);
+            case 'App\Notifications\WorkOrderUpdateNotification':
+                return redirect()->route('work-orders.show', ['workOrder' => $data['work_order_id']]);
             case 'App\Notifications\NewServiceRequestAssigned':    
                 return redirect()->route('service-requests.assignment-details', ['requestId' => $data['request_id']]);
             case 'App\Notifications\AdvanceSalarySubmittedNotification':

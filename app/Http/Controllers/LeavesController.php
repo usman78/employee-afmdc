@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use App\Models\Employee; 
 use App\Models\LeavesBalance;   
 use Carbon\Carbon;
@@ -345,6 +346,20 @@ class LeavesController extends Controller
         if ($authUser->emp_code != $emp_code) {
             return redirect()->route('home');
         }
+        $leaveDuration = $request->input('leave_duration');
+        $leaveInterval = $request->input('leave_interval');
+        if ($leaveDuration !== 'half') {
+            $request->merge([
+                'leave_interval' => null,
+                'half_custom_start_time' => null,
+                'half_custom_end_time' => null,
+            ]);
+        } elseif (!in_array((int) $leaveInterval, [3, 4], true)) {
+            $request->merge([
+                'half_custom_start_time' => null,
+                'half_custom_end_time' => null,
+            ]);
+        }
         // Validate the request
         $validator = Validator::make($request->all(), [
             'leave_duration' => 'required|string|in:full,half,short',
@@ -355,8 +370,16 @@ class LeavesController extends Controller
             'start_time' => 'required_if:leave_duration,short',
             'end_time' => 'required_if:leave_duration,short',
             'leave_interval' => 'required_if:leave_duration,half|integer|in:1,2,3,4',
-            'half_custom_start_time' => 'required_if:leave_interval,3,4|nullable|date_format:H:i',
-            'half_custom_end_time' => 'required_if:leave_interval,3,4|nullable|date_format:H:i',
+            'half_custom_start_time' => [
+                'nullable',
+                'date_format:H:i',
+                Rule::requiredIf(fn () => $leaveDuration === 'half' && in_array((int) $leaveInterval, [3, 4], true)),
+            ],
+            'half_custom_end_time' => [
+                'nullable',
+                'date_format:H:i',
+                Rule::requiredIf(fn () => $leaveDuration === 'half' && in_array((int) $leaveInterval, [3, 4], true)),
+            ],
             'reason' => 'required|string|max:255',
         ]);
 
