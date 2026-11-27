@@ -1,5 +1,6 @@
 <?php
 use Carbon\Carbon;
+use App\Models\LeaveAuth;
 if (!function_exists('capitalizeWords')) {
     function capitalizeWords($string) {
         return ucwords(strtolower($string));
@@ -90,7 +91,12 @@ function numberOfLeaveDays($fromDate, $toDate)
     $numberOfDays = $fromDate->diffInDays($toDate) + 1;
     return $numberOfDays;
 }
+// function deptHod(int $dept_code)
+// {
+//     // return the department's HOD emp_code
+//     return Department::where('dept_code', $dept_code)
 
+// }
 function hisBoss($emp_code)
 {
     $boss = \DB::table('pre_leave_auth')

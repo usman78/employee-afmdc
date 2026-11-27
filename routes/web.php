@@ -21,6 +21,7 @@ use App\Http\Controllers\AdvanceSalaryController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\ReportAccessController;
 use App\Http\Controllers\AuditReportController;
+use App\Http\Controllers\WorkOrderController;
 
 Auth::routes();
 
@@ -150,6 +151,20 @@ Route::middleware(['auth', 'password.current'])->group(function () {
         Route::post('/assignment-update/{id}', [ServiceRequestController::class, 'assignmentUpdate'])->name('service-requests.assignment-update');
         Route::get('show/{id}', [ServiceRequestController::class, 'show'])->name('service-requests.show');
         Route::post('/update-status/{id}', [ServiceRequestController::class, 'addUpdate'])->name('service-requests.add-update');
+    });
+
+    Route::prefix('work-orders')->name('work-orders.')->group(function () {
+        Route::get('/', [WorkOrderController::class, 'index'])->name('index');
+        Route::get('/create', [WorkOrderController::class, 'create'])->name('create');
+        Route::post('/', [WorkOrderController::class, 'store'])->name('store');
+        Route::get('/{workOrder}', [WorkOrderController::class, 'show'])->name('show');
+        Route::post('/{workOrder}/decision', [WorkOrderController::class, 'decision'])->name('decision');
+        Route::post('/{workOrder}/commercial-quote', [WorkOrderController::class, 'commercialQuote'])->name('commercial-quote');
+        Route::post('/{workOrder}/physical-approval', [WorkOrderController::class, 'physicalApproval'])->name('physical-approval');
+        Route::post('/{workOrder}/commercial-final', [WorkOrderController::class, 'commercialFinal'])->name('commercial-final');
+        Route::post('/{workOrder}/complete', [WorkOrderController::class, 'complete'])->name('complete');
+        Route::post('/{workOrder}/acknowledge', [WorkOrderController::class, 'acknowledge'])->name('acknowledge');
+        Route::get('/files/{file}', [WorkOrderController::class, 'downloadFile'])->name('files.download');
     });
 
     Route::prefix('timetables')->group(function () {
