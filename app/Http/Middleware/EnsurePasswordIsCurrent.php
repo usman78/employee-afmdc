@@ -59,8 +59,8 @@ class EnsurePasswordIsCurrent
             return null;
         }
 
-        if ($lastChange && Carbon::parse($lastChange)->lte(now()->subMonths(2))) {
-            return 'Your password is older than two months. Please change it before continuing.';
+        if ($lastChange && Carbon::parse($lastChange)->lte(now()->subMonths(3))) {
+            return 'Your password is older than three months. Please change it before continuing.';
         }
 
         return null;
@@ -69,7 +69,7 @@ class EnsurePasswordIsCurrent
     private function meetsPasswordPolicy(?string $password): bool
     {
         return is_string($password)
-            && strlen($password) >= 8
+            && strlen($password) >= 3
             && preg_match('/[a-z]/', $password) === 1
             && preg_match('/[A-Z]/', $password) === 1
             && preg_match('/\d/', $password) === 1;
