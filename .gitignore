@@ -3,6 +3,9 @@
 /public/build
 /public/hot
 /public/storage
+/public/pictures
+/public/admissions
+/public/vendor
 /storage/*.key
 /storage/pail
 /vendor
@@ -21,8 +24,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
-/public/pictures
-/public/admissions
 sqlnet.log
 employee-afmdc-copy
 *.log
