@@ -7,6 +7,21 @@ use App\Models\OvertimeApplication;
 
 class NotificationsController extends Controller
 {
+    public function index()
+    {
+        $notifications = auth()->user()->notifications()->latest()->paginate(20);
+        $unreadNotificationCount = auth()->user()->unreadNotifications()->count();
+
+        return view('notifications.index', compact('notifications', 'unreadNotificationCount'));
+    }
+
+    public function markAllAsRead()
+    {
+        auth()->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return redirect()->route('notifications.index')->with('success', 'All notifications marked as read.');
+    }
+
     public function handle($notificationId){
         $notification = auth()->user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();

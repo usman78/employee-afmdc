@@ -123,6 +123,8 @@ Route::middleware(['auth', 'password.current'])->group(function () {
     Route::post('/employee-tasks/{employeeTask}/progress', [EmployeeTaskController::class, 'progress'])->name('employee-tasks.progress');
     Route::post('/employee-tasks/{employeeTask}/comments', [EmployeeTaskController::class, 'comment'])->name('employee-tasks.comments.store');
     Route::resource('employee-tasks', EmployeeTaskController::class)->parameters(['employee-tasks' => 'employeeTask']);
+    Route::get('/notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
     Route::get('/notifications/redirect/{notification}', [NotificationsController::class, 'handle'])->name('notifications.redirect');
 
     Route::get('/inventory-reports', [InventoryController::class, 'reports'])->middleware('report.access:inventory-reports')->name('inventory.reports');
