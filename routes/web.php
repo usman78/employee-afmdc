@@ -28,6 +28,7 @@ Route::middleware(['auth', 'password.current'])->group(function () {
 
     Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home')->middleware(EnsureNoQuit::class);
     Route::get('/change-password', [HomeController::class, 'changePassword'])->name('change-password');
+    Route::get('/my-profile', [HomeController::class, 'profile'])->name('my-profile');
     Route::post('/update-password', [HomeController::class, 'updatePassword'])->name('update-password');
 
     Route::get('/roster/{empCode}', [RosterController::class, 'index'])->name('roster');
