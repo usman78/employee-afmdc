@@ -438,11 +438,18 @@
                         <ul class="navbar-nav ml-auto">
                             <!-- Nav Item - Alerts -->
                             <li class="nav-item dropdown no-arrow mx-1">
+                                @php
+                                    $unreadNotificationCount = auth()->user()->unreadNotifications()->count();
+                                    $unreadNotifications = auth()->user()->unreadNotifications()
+                                        ->latest()
+                                        ->limit(7)
+                                        ->get();
+                                @endphp
                                 <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="fas fa-bell fa-fw"></i>
                                     <!-- Counter - Alerts -->
-                                    <span class="badge badge-danger badge-counter">{{ auth()->user()->unreadNotifications->count() }}</span>
+                                    <span class="badge badge-danger badge-counter">{{ $unreadNotificationCount }}</span>
                                 </a>
                                 <!-- Dropdown - Alerts -->
                                 <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
@@ -450,8 +457,8 @@
                                     <h6 class="dropdown-header">
                                         Alerts Center
                                     </h6>
-                                    @if (auth()->user()->unreadNotifications->count() > 0)
-                                        @foreach (auth()->user()->unreadNotifications as $notification)
+                                    @if ($unreadNotificationCount > 0)
+                                        @foreach ($unreadNotifications as $notification)
                                             <a class="dropdown-item d-flex align-items-center" href="{{ route('notifications.redirect', $notification->id) }}">
                                                 <div class="mr-3">
                                                     <div class="icon-circle bg-primary">
@@ -500,7 +507,7 @@
                                             Spending Alert: We've noticed unusually high spending for your account.
                                         </div>
                                     </a> --}}
-                                    <a class="dropdown-item text-center small text-gray-500" href="#">Show All Alerts</a>
+                                    <a class="dropdown-item text-center small text-gray-500" href="{{ route('notifications.index') }}">Show All Alerts</a>
                                 </div>
                             </li>
                             <div class="topbar-divider d-none d-sm-block"></div>
