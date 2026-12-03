@@ -58,6 +58,16 @@ class HomeController extends Controller
             'passwordChangeReason' => session('password_change_reason'),
         ]);
     }
+
+    public function profile()
+    {
+        $employee = Employee::with(['department', 'designation'])
+            ->where('emp_code', Auth::user()->emp_code)
+            ->firstOrFail();
+
+        return view('employee.profile', compact('employee'));
+    }
+
     public function updatePassword(Request $request)
     {
         $request->validate([
