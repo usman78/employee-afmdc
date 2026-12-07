@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="container"><div class="card shadow"><div class="card-header"><h1 class="h4 mb-0">Create Work Order</h1></div><div class="card-body">
+<div class="container"><div class="card shadow mb-4"><div class="card-header"><h1 class="h4 mb-0">Create Work Order</h1></div><div class="card-body">
     <div class="alert alert-info">After submission, the relevant service department HOD assesses whether the work can be done and chooses in-house or outsourced execution. Only outsourced requests proceed to Commercial. Admin DOP service types follow their own approval workflow.</div>
     @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <form method="POST" action="{{ route('work-orders.store') }}">@csrf
