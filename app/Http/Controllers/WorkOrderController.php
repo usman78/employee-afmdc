@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
-use App\Models\LeaveAuth;
 use App\Models\User;
 use App\Models\WorkOrder;
 use App\Models\WorkOrderApproval;
@@ -60,13 +59,13 @@ class WorkOrderController extends Controller
     public function create()
     {
         $departments = Department::orderBy('dept_desc')->get(['dept_code', 'dept_desc']);
-        $isAdminDepartment = str_contains(strtolower((string) (auth()->user()->department->dept_desc ?? '')), 'ADMINISTRATION');
+        $isAdminDepartment = $this->isAdminDepartment((string) auth()->user()->dept_code);
         return view('work-orders.create', compact('departments', 'isAdminDepartment'));
     }
 
     public function store(Request $request)
     {
-        $isAdminDepartment = str_contains(strtolower((string) (auth()->user()->department->dept_desc ?? '')), 'ADMINISTRATION');
+        $isAdminDepartment = $this->isAdminDepartment((string) auth()->user()->dept_code);
         $validated = $request->validate([
             'service_department' => ['required', 'string', 'max:20'],
             'service_type' => ['nullable', Rule::in(array_keys(self::ADMIN_SERVICES))],
@@ -128,7 +127,8 @@ class WorkOrderController extends Controller
             && $current->role === 'service_hod'
             && $workOrder->operating_unit !== 'GBH'
             && in_array((string) $user->emp_code, array_map('strval', config('work_orders.approvers.manager_admin', [])), true);
-        return view('work-orders.show', compact('workOrder', 'current', 'canAct', 'canCombineManagerApproval'));
+        $canComplete = $this->canComplete($workOrder, $user);
+        return view('work-orders.show', compact('workOrder', 'current', 'canAct', 'canCombineManagerApproval', 'canComplete'));
     }
 
     public function decision(Request $request, WorkOrder $workOrder)
@@ -478,18 +478,24 @@ class WorkOrderController extends Controller
 
     private function canComplete(WorkOrder $order, User $user): bool
     {
-        return $order->current_step === 'completion' && ($this->isCommercial($user) || $user->isAdmin() || (string) $order->service_department === (string) $user->dept_code && $user->isBoss());
+        if ($order->current_step !== 'completion') {
+            return false;
+        }
+
+        if ($order->work_type === 'admin_dop' || $order->execution_mode === 'outsourced') {
+            return $this->isCommercial($user);
+        }
+
+        return ($order->execution_mode === 'in_house' || $order->work_type === 'in_house')
+            && (string) $order->service_department === (string) $user->dept_code
+            && $user->isBoss();
     }
 
     private function hodForDepartment(string $department): ?string
     {
-        $configuredHod = config('work_orders.department_hods.'.$department);
-        if ($configuredHod) {
-            return (string) $configuredHod;
-        }
+        $hodCode = Department::where('dept_code', $department)->value('dept_hod');
 
-        $employeeCodes = User::where('dept_code', $department)->pluck('emp_code')->map(fn ($code) => (string) $code)->all();
-        return LeaveAuth::where('type', 'A')->whereIn('emp_code_l', $employeeCodes)->value('emp_code_a');
+        return $hodCode === null ? null : (string) $hodCode;
     }
 
     private function isAdminDepartment(string $department): bool
