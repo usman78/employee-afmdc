@@ -153,25 +153,31 @@
             </div>
           </div>
           <div class="row gy-4 stats">
-            <div class="col-md-3">
+            <div class="col-md-2">
               <div class="stats-item text-center w-100 h-100">
                 <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="0" class="purecounter late-days"></span>
                 <p>Late Coming Days</p>
               </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
               <div class="stats-item text-center w-100 h-100">
                 <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="0" class="purecounter late-mins"></span>
                 <p>Late Coming Mins</p>
               </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
               <div class="stats-item text-center w-100 h-100">
                 <span data-purecounter-start="0" data-purecounter-end="521" data-purecounter-duration="0" class="purecounter early-mins"></span>
                 <p>Early Off Mins</p>
               </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+              <div class="stats-item text-center w-100 h-100">
+                <span data-purecounter-start="0" data-purecounter-end="0" data-purecounter-duration="0" class="purecounter lost-mins"></span>
+                <p>Lost Mins</p>
+              </div>
+            </div>
+            <div class="col-md-4">
               <div class="stats-item text-center w-100 h-100">
                 <span data-purecounter-start="0" data-purecounter-end="521" data-purecounter-duration="0" class="purecounter total-mins"></span>
                 <p>Total Mins Effect</p>
@@ -214,6 +220,7 @@
                 <th>Time-In/Out</th>
                 <th>Late Mins</th>
                 <th>Early Mins</th>
+                <th>Lost Mins</th>
                 <th>Status</th>
                 <th>Leave Approval Status</th>
               </tr>
@@ -283,6 +290,14 @@
                       @else
                           —
                       @endif
+                  </td>
+                  {{-- Minutes between a sign-out and the next sign-in --}}
+                  <td>
+                    @if (($record['lost_minutes'] ?? 0) > 0)
+                      {{ intval($record['lost_minutes']) }} mins
+                    @else
+                      &mdash;
+                    @endif
                   </td>
                   {{-- Status --}}
                   <td>
@@ -358,7 +373,7 @@
   function calculatePresentDays() {
       let presentDays = 0;
       document.querySelectorAll("table tbody tr").forEach(row => {
-          const statusCell = row.cells[4]; // Status column
+          const statusCell = row.cells[5]; // Status column
           if (statusCell) {
               const statusText = statusCell.innerText.trim();
               if (statusText !== "Absent") {
@@ -371,7 +386,7 @@
   function calculateAbsentDays() {
       let absentDays = 0;
       document.querySelectorAll("table tbody tr").forEach(row => {
-          const statusCell = row.cells[4]; // Status column
+          const statusCell = row.cells[5]; // Status column
           if (statusCell) {
               const statusText = statusCell.innerText.trim();
               if (statusText === "Absent") {
@@ -385,6 +400,7 @@
   function sumLateAndEarlyMinutes() {
       let totalLate = 0;
       let totalEarly = 0;
+      let totalLost = 0;
       let totalLateDays = 0;
 
       // Select all table rows except header
@@ -393,6 +409,7 @@
           // Adjust column indexes if needed
           let lateCell = row.cells[2];   // Late Mins column
           let earlyCell = row.cells[3];  // Early Mins column
+          let lostCell = row.cells[4];   // Lost Mins column
 
           if (lateCell) {
               let lateText = lateCell.innerText.trim();
@@ -413,13 +430,21 @@
                   totalEarly += earlyValue;
               }
           }
+
+          if (lostCell) {
+              let lostValue = parseInt(lostCell.innerText.trim());
+              if (!isNaN(lostValue)) {
+                  totalLost += lostValue;
+              }
+          }
       });
       {{-- Calculate total effect --}}
-      let total = totalLate + totalEarly;
+      let total = totalLate + totalEarly + totalLost;
 
       return {
           lateMinutes: totalLate,
           earlyMinutes: totalEarly,
+          lostMinutes: totalLost,
           totalMins: total,
           lateDays: totalLateDays
       };
@@ -428,6 +453,7 @@
   const lateEl = document.querySelector('.late-mins');
   const lateDaysEl = document.querySelector('.late-days');
   const earlyEl = document.querySelector('.early-mins');
+  const lostEl = document.querySelector('.lost-mins');
   const totalEl = document.querySelector('.total-mins');
   const presentDaysEl = document.querySelector('.present-days');
   const absentDaysEl = document.querySelector('.absent-days');
@@ -440,6 +466,9 @@
   }
   if (earlyEl) {
     earlyEl.textContent = totals.earlyMinutes;
+  }
+  if (lostEl) {
+    lostEl.textContent = totals.lostMinutes;
   }
   if (totalEl) {
     totalEl.textContent = totals.totalMins;

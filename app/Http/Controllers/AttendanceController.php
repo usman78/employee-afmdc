@@ -1315,6 +1315,21 @@ class AttendanceController extends Controller
                 ];
             }
 
+            // Time between a sign-out and the next sign-in is time spent away
+            // from the premises. Sum each completed gap for this attendance day.
+            $lostMinutes = 0;
+            $previousSignOut = null;
+            foreach ($timeLogs as $log) {
+                if ($log['timein'] && $previousSignOut) {
+                    $nextSignIn = Carbon::parse($log['timein']);
+                    if ($nextSignIn->gt($previousSignOut)) {
+                        $lostMinutes += $previousSignOut->diffInMinutes($nextSignIn);
+                    }
+                }
+
+                $previousSignOut = $log['timeout'] ? Carbon::parse($log['timeout']) : null;
+            }
+
             $lateMins  = 0;
             $earlyMins = 0;
 
@@ -1386,6 +1401,7 @@ class AttendanceController extends Controller
                 'at_date'           => $dateString,
                 'time_logs'         => $timeLogs,
                 'worked_minutes'    => $minsWorked,
+                'lost_minutes'      => $lostMinutes,
                 'late_minutes'      => $lateMins,
                 'early_minutes'     => $earlyMins,
                 'is_sunday'         => false,
