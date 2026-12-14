@@ -838,6 +838,13 @@ class AttendanceController extends Controller
 
     public function attendanceReportDownload(Request $request, $emp_code)
     {
+        $user = Auth::user();
+        $canDownloadOwnReport = $user && (string) $user->emp_code === (string) $emp_code;
+        $canDownloadHrReport = $user && app(\App\Services\ReportAccessService::class)
+            ->allowed($user, 'attendance');
+
+        abort_unless($canDownloadOwnReport || $canDownloadHrReport, 403);
+
         $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
@@ -868,6 +875,10 @@ class AttendanceController extends Controller
             return max(0, intval(round($record['early_minutes'] ?? 0)));
         });
 
+        $lostMinutes = $attendance->sum(function ($record) {
+            return max(0, intval($record['lost_minutes'] ?? 0));
+        });
+
         $lateDays = $attendance->filter(function ($record) {
             return intval($record['late_minutes'] ?? 0) >= 10;
         })->count();
@@ -883,7 +894,8 @@ class AttendanceController extends Controller
             'emp_designation' => $reportData['emp_designation'] ?? '--',
             'late_minutes' => $lateMinutes,
             'early_minutes' => $earlyMinutes,
-            'total_minutes' => $lateMinutes + $earlyMinutes,
+            'lost_minutes' => $lostMinutes,
+            'total_minutes' => $lateMinutes + $earlyMinutes + $lostMinutes,
             'late_days' => $lateDays,
             'leave_counts' => $reportData['leave_counts'] ?? [],
             'period_start' => $periodStart,

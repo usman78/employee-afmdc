@@ -320,12 +320,12 @@
             </div>
 
             <div class="row gy-4 stats">
-              <div class="col-md-3">
+              {{-- <div class="col-md-2">
                 <div class="stats-item text-center w-100 h-100">
                   <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="0" class="purecounter late-days"></span>
                   <p>Late Coming Days</p>
                 </div>
-              </div>
+              </div> --}}
               <div class="col-md-3">
                 <div class="stats-item text-center w-100 h-100">
                   <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="0" class="purecounter late-mins"></span>
@@ -336,6 +336,12 @@
                 <div class="stats-item text-center w-100 h-100">
                   <span data-purecounter-start="0" data-purecounter-end="521" data-purecounter-duration="0" class="purecounter early-mins"></span>
                   <p>Early Off Mins</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stats-item text-center w-100 h-100">
+                  <span data-purecounter-start="0" data-purecounter-end="0" data-purecounter-duration="0" class="purecounter lost-mins"></span>
+                  <p>Lost Mins</p>
                 </div>
               </div>
               <div class="col-md-3">
@@ -381,6 +387,7 @@
                   <th>Time-In/Out</th>
                   <th>Late Mins</th>
                   <th>Early Mins</th>
+                  <th>Lost Mins</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -416,6 +423,13 @@
                         @else
                           -
                         @endif
+                      @else
+                        -
+                      @endif
+                    </td>
+                    <td>
+                      @if (($record['lost_minutes'] ?? 0) > 0)
+                        {{ intval($record['lost_minutes']) }} mins
                       @else
                         -
                       @endif
@@ -461,12 +475,14 @@
   function sumLateAndEarlyMinutes() {
     let totalLate = 0;
     let totalEarly = 0;
+    let totalLost = 0;
     let totalLateDays = 0;
 
     const rows = document.querySelectorAll("#employee-attendance-table tbody tr");
     rows.forEach(row => {
       let lateCell = row.cells[3];
       let earlyCell = row.cells[4];
+      let lostCell = row.cells[5];
 
       if (lateCell) {
         let lateText = lateCell.innerText.trim();
@@ -486,12 +502,20 @@
           totalEarly += earlyValue;
         }
       }
+
+      if (lostCell) {
+        let lostValue = parseInt(lostCell.innerText.trim());
+        if (!isNaN(lostValue)) {
+          totalLost += lostValue;
+        }
+      }
     });
 
     return {
       lateMinutes: totalLate,
       earlyMinutes: totalEarly,
-      totalMins: totalLate + totalEarly,
+      lostMinutes: totalLost,
+      totalMins: totalLate + totalEarly + totalLost,
       lateDays: totalLateDays
     };
   }
@@ -501,11 +525,13 @@
     const lateEl = document.querySelector('.late-mins');
     const lateDaysEl = document.querySelector('.late-days');
     const earlyEl = document.querySelector('.early-mins');
+    const lostEl = document.querySelector('.lost-mins');
     const totalEl = document.querySelector('.total-mins');
 
     if (lateEl) lateEl.textContent = totals.lateMinutes;
     if (lateDaysEl) lateDaysEl.textContent = totals.lateDays;
     if (earlyEl) earlyEl.textContent = totals.earlyMinutes;
+    if (lostEl) lostEl.textContent = totals.lostMinutes;
     if (totalEl) totalEl.textContent = totals.totalMins;
   }
 

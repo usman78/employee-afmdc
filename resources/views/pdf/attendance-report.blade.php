@@ -58,10 +58,6 @@
             font-weight: bold;
             border-bottom: 1px solid #ccc;
         }
-        .summary-table th,
-        .summary-table td {
-            width: 25%;
-        }
         .summary-table td {
             border-bottom: 1px solid #e0e0e0;
         }
@@ -125,6 +121,7 @@
                 <th>Late Days</th>
                 <th>Late Minutes</th>
                 <th>Early Minutes</th>
+                <th>Lost Minutes</th>
                 <th>Total Effect Minutes</th>
             </tr>
         </thead>
@@ -133,6 +130,7 @@
                 <td>{{ $late_days }}</td>
                 <td>{{ $late_minutes }}</td>
                 <td>{{ $early_minutes }}</td>
+                <td>{{ $lost_minutes ?? 0 }}</td>
                 <td>{{ $total_minutes }}</td>
             </tr>
         </tbody>
@@ -160,12 +158,13 @@
     <table class="report-table">
         <thead>
             <tr>
-                <th style="width: 10%; text-align: left;">Sr#</th>
-                <th style="width: 20%; text-align: left;">Date</th>
-                <th style="width: 20%; text-align: left;">Time-In/Out</th>
-                <th style="width: 15%; text-align: left;">Late Mins</th>
-                <th style="width: 15%; text-align: left;">Early Mins</th>
-                <th style="width: 20%; text-align: left;">Status</th>
+                <th style="width: 8%; text-align: left;">Sr#</th>
+                <th style="width: 16%; text-align: left;">Date</th>
+                <th style="width: 24%; text-align: left;">Time-In/Out</th>
+                <th style="width: 13%; text-align: left;">Late Mins</th>
+                <th style="width: 13%; text-align: left;">Early Mins</th>
+                <th style="width: 13%; text-align: left;">Lost Mins</th>
+                <th style="width: 13%; text-align: left;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -198,6 +197,10 @@
                         $earlyText = intval(round($record['early_minutes'])) . ' mins';
                     }
 
+                    $lostText = (($record['lost_minutes'] ?? 0) > 0)
+                        ? intval($record['lost_minutes']) . ' mins'
+                        : '-';
+
                     if ($record['is_sunday'] || $record['is_holiday'] || ($record['is_weekly_rest'] ?? false)) {
                         $statusText = $record['is_holiday'] ? 'Holiday' : (($record['is_weekly_rest'] ?? false) ? 'Weekly Rest' : 'Sunday');
                     } elseif (!empty($record['leave_type'])) {
@@ -214,11 +217,12 @@
                     <td style="text-align: left;">{{ $timeText }}</td>
                     <td style="text-align: left;">{{ $lateText }}</td>
                     <td style="text-align: left;">{{ $earlyText }}</td>
+                    <td style="text-align: left;">{{ $lostText }}</td>
                     <td style="text-align: left;">{{ $statusText }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5">No attendance records found.</td>
+                    <td colspan="7">No attendance records found.</td>
                 </tr>
             @endforelse
         </tbody>
