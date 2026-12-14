@@ -428,19 +428,19 @@
                       @endif
                     </td>
                     <td>
-                      @if (($record['lost_minutes'] ?? 0) > 0)
-                        {{ intval($record['lost_minutes']) }} mins
-                      @else
-                        -
-                      @endif
-                    </td>
-                    <td>
                       @if (!$record['is_sunday'] && !$record['is_holiday'] && !($record['is_weekly_rest'] ?? false))
                         @if (($record['early_minutes'] ?? 0) > 0)
                           {{ round($record['early_minutes']) }} mins
                         @else
                           -
                         @endif
+                      @else
+                        -
+                      @endif
+                    </td>
+                    <td>
+                      @if (($record['lost_minutes'] ?? 0) > 0)
+                        {{ intval($record['lost_minutes']) }} mins
                       @else
                         -
                       @endif

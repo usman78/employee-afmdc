@@ -1335,7 +1335,32 @@ class AttendanceController extends Controller
                 if ($log['timein'] && $previousSignOut) {
                     $nextSignIn = Carbon::parse($log['timein']);
                     if ($nextSignIn->gt($previousSignOut)) {
-                        $lostMinutes += $previousSignOut->diffInMinutes($nextSignIn);
+                        $gapStart = $previousSignOut->gt($startTimeCarbon)
+                            ? $previousSignOut->copy()
+                            : $startTimeCarbon->copy();
+                        $gapEnd = $nextSignIn->lt($adjustedEndTimeCarbon)
+                            ? $nextSignIn->copy()
+                            : $adjustedEndTimeCarbon->copy();
+
+                        if ($gapStart->lt($gapEnd)) {
+                            $gapMinutes = $gapStart->diffInMinutes($gapEnd);
+                            $coveredLeaveMinutes = 0;
+
+                            foreach ($coveredLeaveIntervals as $interval) {
+                                $leaveOverlapStart = $gapStart->gt($interval['start'])
+                                    ? $gapStart
+                                    : $interval['start'];
+                                $leaveOverlapEnd = $gapEnd->lt($interval['end'])
+                                    ? $gapEnd
+                                    : $interval['end'];
+
+                                if ($leaveOverlapStart->lt($leaveOverlapEnd)) {
+                                    $coveredLeaveMinutes += $leaveOverlapStart->diffInMinutes($leaveOverlapEnd);
+                                }
+                            }
+
+                            $lostMinutes += max(0, $gapMinutes - $coveredLeaveMinutes);
+                        }
                     }
                 }
 
