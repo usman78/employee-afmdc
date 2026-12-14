@@ -54,7 +54,7 @@ Route::middleware(['auth', 'password.current'])->group(function () {
     Route::post('/manual-attendance-report-download', [AttendanceController::class, 'manualAttendanceReportDownload'])->middleware('report.access:manual-attendance')->name('manual-attendance-report-download');
     Route::post('/attendance-late-report-download', [AttendanceController::class, 'attendanceLateReportDownload'])->middleware('report.access:attendance-late')->name('attendance-late-report-download');
     Route::post('/attendance-absent-report-download', [AttendanceController::class, 'attendanceAbsentReportDownload'])->middleware('report.access:attendance-absent')->name('attendance-absent-report-download');
-    Route::post('/attendance-report-download/{emp_code}', [AttendanceController::class, 'attendanceReportDownload'])->middleware('report.access:attendance')->name('attendance-report-download');
+    Route::post('/attendance-report-download/{emp_code}', [AttendanceController::class, 'attendanceReportDownload'])->name('attendance-report-download');
     Route::post('/attendance-report-email/{emp_code}', [AttendanceController::class, 'attendanceReportEmail'])->middleware('report.access:attendance')->name('attendance-report-email');
     Route::get('/attendance/{emp_code}', [AttendanceController::class, 'attendance'])->name('attendance');
     Route::get('/att-discrepancy-report', function() {

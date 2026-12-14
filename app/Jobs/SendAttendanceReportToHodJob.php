@@ -54,6 +54,10 @@ class SendAttendanceReportToHodJob implements ShouldQueue
             return max(0, intval(round($record['early_minutes'] ?? 0)));
         });
 
+        $lostMinutes = $attendance->sum(function ($record) {
+            return max(0, intval($record['lost_minutes'] ?? 0));
+        });
+
         $lateDays = $attendance->filter(function ($record) {
             return intval($record['late_minutes'] ?? 0) >= 10;
         })->count();
@@ -66,7 +70,8 @@ class SendAttendanceReportToHodJob implements ShouldQueue
             'emp_designation' => $reportData['emp_designation'] ?? '--',
             'late_minutes' => $lateMinutes,
             'early_minutes' => $earlyMinutes,
-            'total_minutes' => $lateMinutes + $earlyMinutes,
+            'lost_minutes' => $lostMinutes,
+            'total_minutes' => $lateMinutes + $earlyMinutes + $lostMinutes,
             'late_days' => $lateDays,
             'leave_counts' => $reportData['leave_counts'] ?? [],
             'period_start' => $this->startDate,
