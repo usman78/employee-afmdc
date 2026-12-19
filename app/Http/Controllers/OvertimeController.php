@@ -477,7 +477,7 @@ class OvertimeController extends Controller
         ])->with('success', 'Overtime payment marked as paid.');
     }
 
-    private function buildSummary(User $employee, string $month): array
+    private function buildSummary(User $employee, string $month, bool $enforceClaimWindow = true): array
     {
         $monthStart = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
         $monthEnd = $monthStart->copy()->endOfMonth();
@@ -522,7 +522,7 @@ class OvertimeController extends Controller
             ->all();
 
         $eligibleRows = $attendanceRows
-            ->map(function (array $row) use ($employee, $holidayDates, $rostersByDate, $today, $claimedDates, $leaveCreditDates, $grossSalary, $monthStart) {
+            ->map(function (array $row) use ($employee, $holidayDates, $rostersByDate, $today, $claimedDates, $leaveCreditDates, $grossSalary, $monthStart, $enforceClaimWindow) {
                 $date = Carbon::parse($row['at_date'])->startOfDay();
                 $dateString = $date->toDateString();
 
@@ -530,7 +530,7 @@ class OvertimeController extends Controller
                     return null;
                 }
 
-                if ($today->diffInDays($date) > 7) {
+                if ($enforceClaimWindow && $today->diffInDays($date) > 7) {
                     return null;
                 }
 
@@ -618,7 +618,7 @@ class OvertimeController extends Controller
             ->orderBy('name')
             ->get()
             ->map(function (User $employee) use ($month) {
-                $summary = $this->buildSummary($employee, $month);
+                $summary = $this->buildSummary($employee, $month, false);
 
                 if (! $summary['gross_salary'] || $summary['eligible_rows']->isEmpty()) {
                     return null;
