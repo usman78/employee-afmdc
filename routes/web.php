@@ -201,6 +201,8 @@ Route::middleware(['auth', 'password.current'])->group(function () {
     Route::get('/advance-salary-report', [AdvanceSalaryController::class, 'report'])->middleware('report.access:advance-salary-hr')->name('advance-salary.report');
     Route::post('/advance-salary-report/{application}/decision', [AdvanceSalaryController::class, 'hrDecision'])->name('advance-salary.hr-decision');
     Route::get('/finance-reports', [AdvanceSalaryController::class, 'financeReports'])->middleware('report.access:finance-dashboard')->name('finance-reports');
+    Route::get('/finance/library-fines', [App\Http\Controllers\LibraryFineController::class, 'index'])->name('library-fines.index');
+    Route::post('/finance/library-fines/{returnId}/acknowledge', [App\Http\Controllers\LibraryFineController::class, 'acknowledge'])->name('library-fines.acknowledge');
     Route::get('/finance/advance-salary-report', [AdvanceSalaryController::class, 'accountsReport'])->middleware('report.access:advance-salary-finance')->name('advance-salary.accounts-report');
     Route::get('/finance/advance-salary-report/download-approved', [AdvanceSalaryController::class, 'accountsApprovedDownload'])->middleware('report.access:advance-salary-finance')->name('advance-salary.accounts-approved-download');
     Route::get('/finance/advance-salary-report/download-by-name', [AdvanceSalaryController::class, 'nameFilteredDownload'])->middleware('report.access:advance-salary-finance')->name('advance-salary.name-filtered-download');
