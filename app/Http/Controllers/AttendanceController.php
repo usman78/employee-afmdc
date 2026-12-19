@@ -1121,9 +1121,26 @@ class AttendanceController extends Controller
             $isRosterRest = $hasRoster && (int) $roster->day_type === 0;
 
             if ($isRosterRest || (!$hasRoster && ($tempDate->isSunday() || $isHoliday))) {
+                $attendanceRecords = Attendance::whereRaw(
+                        "TRUNC(at_date) = TO_DATE(?, 'YYYY-MM-DD')", [$dateString]
+                    )
+                    ->where('emp_code', $emp_code)
+                    ->whereNull('att_stat')
+                    ->orderBy('timein')
+                    ->get();
+
+                $timeLogs = $attendanceRecords->map(function ($record) {
+                    return [
+                        'timein' => $record->timein,
+                        'timeout' => $record->timeout,
+                        'worked_minutes' => minutesWorked($record->timein, $record->timeout),
+                    ];
+                })->values()->all();
+
                 $allDates->push([
                     'at_date'   => $dateString,
-                    'time_logs' => [],
+                    'time_logs' => $timeLogs,
+                    'worked_minutes' => array_sum(array_column($timeLogs, 'worked_minutes')),
                     'is_sunday' => !$hasRoster && $tempDate->isSunday(),
                     'is_holiday'=> !$hasRoster && $isHoliday,
                     'is_weekly_rest' => $isRosterRest,
