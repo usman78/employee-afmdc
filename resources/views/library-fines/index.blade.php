@@ -18,7 +18,7 @@
         <thead><tr><th>Return ID</th><th>Student</th><th>Roll No.</th><th>Contact</th><th>Issue</th><th>Due</th><th>Returned</th><th>Overdue days</th><th>Fine breakdown</th><th>Total</th><th>Receipt</th><th>Acknowledgment</th></tr></thead>
         <tbody>
         @forelse($returns as $row)
-            <tr><td>{{ $row->return_id }}</td><td>{{ $row->student_name }}<br><small>{{ $row->father_name }}</small></td><td>{{ $row->st_roll_no }}</td><td>{{ $row->contact_no }}</td><td>{{ $row->issue_date }}</td><td>{{ $row->due_date }}</td><td>{{ $row->return_date }}</td><td>{{ $row->overdue_days }}</td>
+            <tr><td>{{ $row->return_id }}</td><td>{{ $row->student_name }}<br><small>{{ $row->father_name }}</small></td><td>{{ $row->st_roll_no }}</td><td>{{ $row->contact_no }}</td><td>{{ dateFormat($row->issue_date) }}</td><td>{{ dateFormat($row->due_date) }}</td><td>{{ dateFormat($row->return_date) }}</td><td>{{ $row->overdue_days }}</td>
                 <td>Overdue: {{ $row->overdue_fine }}<br>Duplicate card: {{ $row->duplicate_card_fine }}<br>Damaged/lost: {{ $row->damaged_lost_fine }}<br>Violation: {{ $row->violation_fine }}<br>Other: {{ $row->other_fine }}</td><td>{{ $row->total_amount }}</td><td>{{ $row->receipt_no }}<br>{{ $row->receipt_date }}</td>
                 <td>@if($row->acknowledged_at)Acknowledged<br>{{ $row->acknowledged_by }}<br>{{ $row->acknowledged_at }}@else<form method="POST" action="{{ route('library-fines.acknowledge', $row->return_id) }}">@csrf<input type="hidden" name="roll_number" value="{{ $rollNumber }}"><button class="btn btn-sm btn-success">Acknowledge payment</button></form>@endif</td></tr>
         @endforeach
