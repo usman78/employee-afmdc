@@ -272,7 +272,7 @@ class AdvanceSalaryController extends Controller
 
     public function financeReports()
     {
-        $this->ensureAnyReportAccess(['advance-salary-finance', 'overtime-finance']);
+        $this->ensureAnyReportAccess(['advance-salary-finance', 'overtime-finance', 'library-fines-finance']);
 
         return view('finance-reports');
     }

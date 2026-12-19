@@ -29,6 +29,7 @@ class ReportAccessService
         'admin-attendance-discrepancy' => ['label' => 'Attendance Discrepancy Report', 'group' => 'Admin'],
         'advance-salary-finance' => ['label' => 'Advance Salary Finance Report', 'group' => 'Finance'],
         'overtime-finance' => ['label' => 'Overtime Finance Report', 'group' => 'Finance'],
+        'library-fines-finance' => ['label' => 'Library Fines Finance Report', 'group' => 'Finance'],
         'inventory-reports' => ['label' => 'Inventory Reports', 'group' => 'Inventory'],
         'store-report' => ['label' => 'Store Report', 'group' => 'Inventory'],
         'individual-leave-report' => ['label' => 'Individual Leave Report', 'group' => 'HR'],
