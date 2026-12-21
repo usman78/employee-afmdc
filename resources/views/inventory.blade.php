@@ -96,8 +96,8 @@
                             <td>{{ $inv->value }}</td>
                             @if ($inv->ackn_by_user != 'Y')
                             <td>
-                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#acknowledgeModal" 
-                                  onclick="setItemId({{ json_encode($inv->item_code) }}, {{ json_encode($inv->doc_no) }})">
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#acknowledgeModal"
+                                  data-item-code="{{ $inv->item_code }}" data-doc-no="{{ $inv->doc_no }}">
                                   Acknowledge
                                 </button>
                             </td>
@@ -149,8 +149,8 @@
                             <td><span class="text-success fw-bold"><span class="fas fa-fw fa-check"></span> Acknowledged</span></td>
                           @else
                           <td>
-                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#acknowledgeModal" 
-                              onclick="setItemId({{ json_encode($inv->item_code) }}, {{ json_encode($inv->doc_no) }})">
+                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#acknowledgeModal"
+                              data-item-code="{{ $inv->item_code }}" data-doc-no="{{ $inv->doc_no }}">
                               Acknowledge
                             </button>
                           </td>
@@ -253,53 +253,60 @@
 
 let issue_item_code = null;
 let issue_doc_no = null;
+let selectedIssueRow = null;
 
-function setItemId(itemId, docNo) {
-    issue_item_code = itemId;
-    issue_doc_no = docNo;
-    document.getElementById('acknowledgeForm').reset();
-}
+const acknowledgeForm = document.getElementById('acknowledgeForm');
+const acknowledgeModalElement = document.getElementById('acknowledgeModal');
+const acknowledgeSubmitButton = acknowledgeForm.querySelector('button[type="submit"]');
 
-document.getElementById('acknowledgeForm').addEventListener('submit', function(e) {
+acknowledgeModalElement.addEventListener('show.bs.modal', function(event) {
+    const button = event.relatedTarget;
+    issue_item_code = button.dataset.itemCode;
+    issue_doc_no = button.dataset.docNo;
+    selectedIssueRow = button.closest('tr');
+    acknowledgeForm.reset();
+});
+
+acknowledgeForm.addEventListener('submit', async function(e) {
     e.preventDefault();
-    
-    const remarks = document.getElementById('remarks').value;
-    
-    // Get current tab before reload
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentTab = urlParams.get('tab') || 'routine';
-    
-    // Make AJAX request to acknowledge the item
-    fetch(`/inventory/acknowledge/${encodeURIComponent(issue_item_code)}/${encodeURIComponent(issue_doc_no)}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        },
-        body: JSON.stringify({
-            remarks: remarks
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(data.message);
-            // Reload the page and preserve tab state
-            const reloadUrl = new URL(window.location);
-            reloadUrl.searchParams.set('tab', currentTab);
-            window.location.href = reloadUrl.toString();
-        } else {
-            alert('Error: ' + (data.error || 'Failed to acknowledge item'));
+    if (!issue_item_code || !issue_doc_no) return;
+
+    acknowledgeSubmitButton.disabled = true;
+    const originalButtonText = acknowledgeSubmitButton.textContent;
+    acknowledgeSubmitButton.textContent = 'Saving...';
+
+    try {
+        const response = await fetch(`/inventory/acknowledge/${encodeURIComponent(issue_item_code)}/${encodeURIComponent(issue_doc_no)}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ remarks: document.getElementById('remarks').value })
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || data.message || 'Failed to acknowledge item');
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred while acknowledging the item');
-    });
-    
-    // Close the modal
-    const modal = bootstrap.Modal.getInstance(document.getElementById('acknowledgeModal'));
-    modal.hide();
+
+        if (selectedIssueRow) {
+            const actionCell = selectedIssueRow.lastElementChild;
+            actionCell.replaceChildren();
+            const status = document.createElement('span');
+            status.className = 'text-success fw-bold';
+            status.innerHTML = '<span class="fas fa-fw fa-check"></span> Acknowledged';
+            actionCell.appendChild(status);
+        }
+
+        bootstrap.Modal.getInstance(acknowledgeModalElement).hide();
+    } catch (error) {
+        alert(error.message || 'An error occurred while acknowledging the item');
+    } finally {
+        acknowledgeSubmitButton.disabled = false;
+        acknowledgeSubmitButton.textContent = originalButtonText;
+    }
 });
 
 // Handle tab state preservation
