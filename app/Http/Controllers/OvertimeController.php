@@ -530,7 +530,7 @@ class OvertimeController extends Controller
                     return null;
                 }
 
-                if ($enforceClaimWindow && $today->diffInDays($date) > 7) {
+                if ($enforceClaimWindow && $today->diffInDays($date, true) > 7) {
                     return null;
                 }
 
