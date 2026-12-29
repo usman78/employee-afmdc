@@ -22,6 +22,7 @@ use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\ReportAccessController;
 use App\Http\Controllers\AuditReportController;
 use App\Http\Controllers\WorkOrderController;
+use App\Http\Controllers\DwSalaryReportController;
 
 Auth::routes();
 
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'password.current'])->group(function () {
     Route::get('/roster/{empCode}', [RosterController::class, 'index'])->name('roster');
 
         Route::get('/attendance-report', [AttendanceController::class, 'attendanceReport'])->middleware('report.access:attendance')->name('attendance-report');
+    Route::get('/dw-salary-report', [DwSalaryReportController::class, 'index'])->middleware('report.access:dw-salary')->name('dw-salary-report');
     Route::get('/attendance-late-report', [AttendanceController::class, 'attendanceLateReport'])->middleware('report.access:attendance-late')->name('attendance-late-report');
     Route::get('/attendance-absent-report', [AttendanceController::class, 'attendanceAbsentReport'])->middleware('report.access:attendance-absent')->name('attendance-absent-report');
     Route::get('/attendance-present-report', [AttendanceController::class, 'attendancePresentReport'])->middleware('report.access:attendance-present')->name('attendance-present-report');
