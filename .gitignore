@@ -27,3 +27,4 @@ sqlnet.log
 employee-afmdc-copy
 *.log
 Thumbs.db
+/resources/sql/
