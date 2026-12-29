@@ -34,8 +34,19 @@
               </a>
             </div>
             <div class="col-xl-4 col-md-6 mb-4">
+              <a href="{{ route('library-fines.collections') }}" class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Library Fines</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">Dues Collection Report</div>
+                </div>
+              </a>
+            </div>
+            <div class="col-xl-4 col-md-6 mb-4">
               <a href="{{ route('library-fines.index') }}" class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Library Fines</div><div class="h5 mb-0 font-weight-bold text-gray-800">Acknowledgments</div></div>
+                <div class="card-body">
+                  <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Library Fines</div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">Acknowledgments</div>
+                </div>
               </a>
             </div>
             <div class="col-xl-4 col-md-6 mb-4">
