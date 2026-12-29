@@ -55,6 +55,32 @@ class LibraryFineController extends Controller
         return redirect()->route('library-fines.index', ['roll_number' => $request->roll_number])
             ->with($updated ? 'success' : 'error', $updated ? 'Fine acknowledgment recorded.' : 'This fine was already acknowledged or is no longer eligible.');
     }
+    public function collections(Request $request)
+    {
+        $this->ensureReportAccess();
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'roll_number' => ['nullable', 'string', 'max:50'],
+        ]);
+        $query = DB::table('mis.lib_book_return as r')
+            ->join('mis.si_student as s', function ($join) {
+                $join->on(DB::raw('UPPER(TRIM(r.member_id))'), '=', DB::raw('UPPER(TRIM(s.st_roll_no))'));
+            })
+            ->whereRaw("UPPER(TRIM(r.fine_status)) = 'PAID'")
+            ->whereNotNull('r.acknowledged_at')
+            ->when($filters['from'] ?? null, fn ($q, $date) => $q->whereDate('r.acknowledged_at', '>=', $date))
+            ->when($filters['to'] ?? null, fn ($q, $date) => $q->whereDate('r.acknowledged_at', '<=', $date))
+            ->when($filters['roll_number'] ?? null, fn ($q, $roll) => $q->whereRaw('UPPER(TRIM(r.member_id)) = UPPER(TRIM(?))', [$roll]))
+            ->selectRaw('r.return_id, r.member_id, s.st_roll_no, s.st_name student_name, s.st_fname father_name,
+                r.issue_date, r.return_date, r.days overdue_days, NVL(r.amount, 0) total_amount,
+                r.receipt_no, r.receipt_date, r.acknowledged_by, r.acknowledged_at')
+            ->orderByDesc('r.acknowledged_at');
+        $collections = $query->paginate(50)->withQueryString();
+        $totalCollected = (clone $query)->sum(DB::raw('NVL(r.amount, 0)'));
+
+        return view('library-fines.collections', compact('collections', 'totalCollected', 'filters'));
+    }
 
     private function ensureReportAccess(): void
     {
