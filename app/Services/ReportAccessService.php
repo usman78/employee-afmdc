@@ -15,6 +15,7 @@ class ReportAccessService
 
     private const REPORTS = [
         'attendance' => ['label' => 'Attendance Report', 'group' => 'HR'],
+        'dw-salary' => ['label' => 'DW Salary Report', 'group' => 'HR'],
         'attendance-late' => ['label' => 'Late Attendance Report', 'group' => 'HR'],
         'attendance-absent' => ['label' => 'Absent Attendance Report', 'group' => 'HR'],
         'attendance-present' => ['label' => 'Present Attendance Report', 'group' => 'HR'],

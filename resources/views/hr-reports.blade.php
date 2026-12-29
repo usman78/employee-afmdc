@@ -254,6 +254,15 @@
                 </div>
                 @endif
 
+            @if($reportAccess->allowed(Auth::user(), 'dw-salary'))
+                <div class="col-sm-6 col-lg-4 col-xl-3 mb-3">
+                    <a href="{{ route('dw-salary-report') }}" class="report-action h-100 w-100">
+                        <i class="fas fa-money-check-alt" aria-hidden="true"></i>
+                        <span>DW Salary Report</span>
+                    </a>
+                </div>
+            @endif
+
                 <div class="col-sm-6 col-lg-4 col-xl-3 mb-3">
                     <a href="{{ route('attendance-late-report') }}" class="report-action h-100 w-100">
                     <i class="fas fa-clock" aria-hidden="true"></i> Late Report
