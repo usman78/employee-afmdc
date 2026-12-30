@@ -6,7 +6,23 @@
         <h1 class="h3">Library Fine Acknowledgments</h1>
         <a href="{{ route('finance-reports') }}" class="btn btn-outline-secondary">Back to Finance Reports</a>
     </div>
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+    @if(session('success') && session('print_return_id'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Fine acknowledgment recorded.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Print receipt',
+                    cancelButtonText: 'Close'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        window.open(@json(route('library-fines.collections.pdf', ['return_id' => session('print_return_id')])), '_blank');
+                    }
+                });
+            });
+        </script>
+    @elseif(session('error'))<div class="alert alert-warning">{{ session('error') }}</div>@endif
     @if(session('error'))<div class="alert alert-warning">{{ session('error') }}</div>@endif
     <form method="GET" class="form-inline mb-3">
         <label for="roll_number" class="mr-2">Student roll number</label>
