@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class DwSalaryReportController extends Controller
 {
@@ -34,8 +33,8 @@ class DwSalaryReportController extends Controller
             $sql = "SELECT EMP_CODE, MAX(NAME) EMPLOYEE_NAME, MAX(DESG_DESC) DESIGNATION,
                            MAX(DEPT_DESC) DEPARTMENT, SUM(NVL(DAILY_WORKING, 0)) WORKING_DAYS,
                            MAX(EMP_SAL) MONTHLY_SALARY, SUM(NVL(LESS_MINUTES, 0)) LATE_EARLY_MINUTES,
-                           MAX(NVL(TOTAL_DEDUCTION, 0)) DEDUCTION_DAYS,
-                           SUM(NVL(DAILY_WORKING, 0)) - MAX(NVL(TOTAL_DEDUCTION, 0)) NET_WORKING_DAYS
+                           FLOOR(SUM(NVL(LESS_MINUTES, 0)) / 240) * 0.5 DEDUCTION_DAYS,
+                           SUM(NVL(DAILY_WORKING, 0)) - FLOOR(SUM(NVL(LESS_MINUTES, 0)) / 240) * 0.5 NET_WORKING_DAYS
                       FROM ({$detailSql}) DW_ROWS
                      GROUP BY EMP_CODE
                      ORDER BY EMP_CODE";
