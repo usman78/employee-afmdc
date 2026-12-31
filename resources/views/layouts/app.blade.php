@@ -8,6 +8,133 @@
         <meta content="AFMDC Employee Portal" name="description">
         <meta content="AFMDC, Employee Portal, Employee Management" name="keywords">
 
+        <style>
+            .portal-loader {
+                position: fixed;
+                inset: 0;
+                z-index: 200000;
+                display: grid;
+                place-items: center;
+                overflow: hidden;
+                background: #f7f9ff;
+                opacity: 1;
+                visibility: visible;
+                transition: opacity 420ms ease, visibility 420ms ease;
+            }
+            .portal-loader.is-hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+            .portal-loader::before,
+            .portal-loader::after {
+                content: "";
+                position: absolute;
+                width: min(72vw, 660px);
+                aspect-ratio: 1;
+                border: 1px solid rgba(151, 53, 148, .08);
+                border-radius: 50%;
+                animation: portal-orbit 18s linear infinite;
+            }
+            .portal-loader::after {
+                width: min(54vw, 480px);
+                border-color: rgba(33, 150, 243, .10);
+                animation-direction: reverse;
+                animation-duration: 24s;
+            }
+            .portal-loader__glow {
+                position: absolute;
+                width: min(64vw, 560px);
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(33, 150, 243, .10), rgba(151, 53, 148, .045) 42%, transparent 70%);
+                animation: portal-breathe 2.8s ease-in-out infinite;
+            }
+            .portal-loader__content {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                animation: portal-arrive 650ms cubic-bezier(.2,.8,.2,1) both;
+            }
+            .portal-loader__mark {
+                position: relative;
+                display: grid;
+                width: 108px;
+                height: 108px;
+                place-items: center;
+                margin-bottom: 26px;
+                border-radius: 30px;
+                background: rgba(255,255,255,.88);
+                box-shadow: 0 18px 50px rgba(39, 48, 83, .12), 0 2px 8px rgba(39, 48, 83, .05);
+            }
+            .portal-loader__mark::before {
+                content: "";
+                position: absolute;
+                inset: -5px;
+                border-radius: 34px;
+                border: 2px solid transparent;
+                border-top-color: #973594;
+                border-right-color: #2196f3;
+                animation: portal-spin 1.35s linear infinite;
+            }
+            .portal-loader__mark img {
+                width: 70px;
+                height: 70px;
+                object-fit: contain;
+            }
+            .portal-loader__eyebrow {
+                margin: 0 0 7px;
+                color: #973594;
+                font: 700 11px/1.4 Poppins, sans-serif;
+                letter-spacing: .22em;
+                text-transform: uppercase;
+            }
+            .portal-loader__title {
+                margin: 0;
+                color: #18233f;
+                font: 600 clamp(21px, 3vw, 27px)/1.3 Poppins, sans-serif;
+                letter-spacing: -.035em;
+            }
+            .portal-loader__message {
+                margin: 9px 0 0;
+                color: #71809b;
+                font: 400 13px/1.5 Roboto, sans-serif;
+                letter-spacing: .015em;
+            }
+            .portal-loader__track {
+                width: 152px;
+                height: 3px;
+                margin-top: 27px;
+                overflow: hidden;
+                border-radius: 5px;
+                background: #e6eaf2;
+            }
+            .portal-loader__track::after {
+                content: "";
+                display: block;
+                width: 48%;
+                height: 100%;
+                border-radius: inherit;
+                background: linear-gradient(90deg, #2196f3, #973594);
+                animation: portal-progress 1.25s ease-in-out infinite;
+            }
+            @keyframes portal-spin { to { transform: rotate(360deg); } }
+            @keyframes portal-orbit { to { transform: rotate(360deg); } }
+            @keyframes portal-breathe { 50% { transform: scale(1.08); opacity: .7; } }
+            @keyframes portal-arrive { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+            @keyframes portal-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+            @media (prefers-reduced-motion: reduce) {
+                .portal-loader::before, .portal-loader::after, .portal-loader__glow,
+                .portal-loader__mark::before, .portal-loader__content, .portal-loader__track::after {
+                    animation: none;
+                }
+                .portal-loader { transition-duration: 1ms; }
+            }
+        </style>
+
         <!-- Favicons -->
         <link href="{{asset("/img/AFMDC-Logo.png")}}" rel="icon">
 
@@ -142,6 +269,18 @@
         </style>
     </head>
     <body id="page-top" class="index-page">
+        <div class="portal-loader" id="portal-loader" role="status" aria-live="polite" aria-label="Loading AFMDC Employee Portal">
+            <div class="portal-loader__glow" aria-hidden="true"></div>
+            <div class="portal-loader__content">
+                <div class="portal-loader__mark">
+                    <img src="{{ asset('/img/AFMDC-Logo.png') }}" alt="AFMDC">
+                </div>
+                <p class="portal-loader__eyebrow">AFMDC Employee Portal</p>
+                <h1 class="portal-loader__title">LOADING</h1>
+                <p class="portal-loader__message">Preparing your workspace…</p>
+                <div class="portal-loader__track" aria-hidden="true"></div>
+            </div>
+        </div>
         <div id="wrapper">
             <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
                 {{-- Brand --}}
@@ -600,6 +739,24 @@
             </script>
         @endif
         <script>
+            (function () {
+                var loader = document.getElementById('portal-loader');
+                if (!loader) return;
+
+                var revealPortal = function () {
+                    window.setTimeout(function () {
+                        loader.classList.add('is-hidden');
+                        window.setTimeout(function () { loader.remove(); }, 500);
+                    }, 350);
+                };
+
+                if (document.readyState === 'complete') {
+                    revealPortal();
+                } else {
+                    window.addEventListener('load', revealPortal, { once: true });
+                }
+            }());
+
             $(function () {
                 $('[data-toggle="tooltip"]').tooltip();
             })
